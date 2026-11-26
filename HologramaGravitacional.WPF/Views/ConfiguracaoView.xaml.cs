@@ -32,6 +32,13 @@ namespace HologramaGravitacional.WPF.Views
             PainelHistorico.FecharSolicitado +=
                 (_, _) => PainelHistorico.Visibility = Visibility.Collapsed;
 
+
+            // NOVO (N2 - BD II): quando o usuário pede para repetir uma
+            // sessão no histórico, monta o universo a partir do banco e
+            // inicia a simulação.
+            PainelHistorico.RepetirSessaoSolicitado +=
+                PainelHistorico_RepetirSessaoSolicitado;
+
             PainelDesempenho.FecharSolicitado +=
                 (_, _) => PainelDesempenho.Visibility = Visibility.Collapsed;
 
@@ -80,6 +87,76 @@ namespace HologramaGravitacional.WPF.Views
                 this,
                 (universo, configuracao)
             );
+        }
+
+        // NOVO (N2 - BD II): repete uma simulação já gravada. Lê do banco
+        // os corpos iniciais (iteração 0) da sessão escolhida e remonta o
+        // universo com eles, usando o número de iterações e o tempo físico
+        // DA SESSÃO ORIGINAL (não os da tela), para ser fiel à simulação
+        // original. Como a física é determinística, partir do mesmo estado
+        // inicial com os mesmos parâmetros reproduz a simulação.
+        private async void PainelHistorico_RepetirSessaoSolicitado(
+            object? sender,
+            SessaoResumo sessao)
+        {
+            try
+            {
+                IReadOnlyList<HologramaGravitacional.Corpo> corpos =
+                    await repositorio.CarregarCorposIniciaisAsync(sessao.Id);
+
+                if (corpos.Count == 0)
+                {
+                    MessageBox.Show(
+                        "Esta sessão não tem corpos gravados para repetir.",
+                        "Repetir simulação",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information
+                    );
+
+                    return;
+                }
+
+                // Monta o universo com os corpos lidos do banco e os
+                // parâmetros da sessão original.
+                HologramaGravitacional.Universo universo =
+                    new HologramaGravitacional.Universo();
+
+                universo.QuantidadeIteracoes = sessao.IteracoesPlanejadas;
+                universo.TempoEntreIteracoes = sessao.TempoFisicoPorIteracao;
+
+                foreach (HologramaGravitacional.Corpo corpo in corpos)
+                {
+                    universo.AdicionarCorpo(corpo);
+                }
+
+                // Configuração para a simulação, com os parâmetros da
+                // sessão original.
+                ConfiguracaoSimulacao configuracao =
+                    viewModel.CriarConfiguracao();
+
+                configuracao.QuantidadeCorpos = corpos.Count;
+                configuracao.QuantidadeIteracoes = sessao.IteracoesPlanejadas;
+                configuracao.TempoFisicoPorIteracao = sessao.TempoFisicoPorIteracao;
+                configuracao.IntervaloVisual = sessao.IntervaloVisual;
+
+                // Esconde o histórico e inicia a simulação repetida.
+                PainelHistorico.Visibility = Visibility.Collapsed;
+
+                IniciarSimulacaoSolicitado?.Invoke(
+                    this,
+                    (universo, configuracao)
+                );
+            }
+            catch (Exception erro)
+            {
+                MessageBox.Show(
+                    "Não foi possível carregar a simulação para repetir.\n\n" +
+                    "Detalhe: " + erro.Message,
+                    "Repetir simulação",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning
+                );
+            }
         }
     }
 }

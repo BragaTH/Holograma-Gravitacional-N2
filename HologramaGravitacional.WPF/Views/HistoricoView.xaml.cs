@@ -16,6 +16,12 @@ namespace HologramaGravitacional.WPF.Views
         // Solicitação para esconder o painel.
         public event EventHandler? FecharSolicitado;
 
+        // NOVO (N2 - BD II): solicitação para repetir uma sessão. Carrega
+        // a sessão escolhida (com id, número de iterações e tempo físico),
+        // que a tela inicial usa para remontar o universo a partir do
+        // banco e simular de novo, fiel à sessão original.
+        public event EventHandler<SessaoResumo>? RepetirSessaoSolicitado;
+
         private RepositorioSessoes? repositorio;
         private long? sessaoAtualId;
 
@@ -338,6 +344,22 @@ namespace HologramaGravitacional.WPF.Views
                 this,
                 EventArgs.Empty
             );
+        }
+
+        // NOVO (N2 - BD II): pede para repetir a sessão selecionada.
+        private void Repetir_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            if (GradeSessoes.SelectedItem is not SessaoResumo sessao)
+            {
+                TextoStatus.Text =
+                    "Escolha uma sessão na lista para repetir.";
+
+                return;
+            }
+
+            RepetirSessaoSolicitado?.Invoke(this, sessao);
         }
     }
 }

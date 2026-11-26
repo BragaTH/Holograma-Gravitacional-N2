@@ -2,6 +2,7 @@ using System.Data;
 using System.Data.Common;
 using System.Reflection;
 using System.Text;
+using HologramaGravitacional;
 using MySqlConnector;
 
 namespace HologramaGravitacional.Persistencia
@@ -392,6 +393,53 @@ namespace HologramaGravitacional.Persistencia
                         LerDouble(leitor, 6),
                         LerDouble(leitor, 7)
                     )
+                );
+            }
+
+            return corpos;
+        }
+
+        // NOVO (N2 - BD II): carrega os corpos iniciais de uma sessão
+        // (iteração 0) já montados como objetos Corpo, com posição e
+        // velocidade exatas. Serve para REPETIR uma simulação: como a
+        // física é determinística, partir do mesmo estado inicial
+        // reproduz a simulação.
+        public async Task<IReadOnlyList<Corpo>> CarregarCorposIniciaisAsync(
+            long sessaoId)
+        {
+            await using MySqlConnection conexao =
+                await AbrirConexaoAsync().ConfigureAwait(false);
+
+            await using MySqlCommand comando = new MySqlCommand(
+                @"SELECT c.nome, c.massa, c.densidade,
+                         e.pos_x, e.pos_y, e.vel_x, e.vel_y
+                  FROM estados_corpo e
+                  JOIN corpos c
+                    ON c.sessao_id = e.sessao_id AND c.numero = e.corpo_numero
+                  WHERE e.sessao_id = @sessao AND e.iteracao_numero = 0
+                  ORDER BY e.corpo_numero",
+                conexao
+            );
+
+            comando.Parameters.AddWithValue("@sessao", sessaoId);
+
+            List<Corpo> corpos = new List<Corpo>();
+
+            await using var leitor =
+                await comando.ExecuteReaderAsync().ConfigureAwait(false);
+
+            while (await leitor.ReadAsync().ConfigureAwait(false))
+            {
+                string nome = leitor.GetString(0);
+                double massa = Convert.ToDouble(leitor.GetValue(1));
+                double densidade = Convert.ToDouble(leitor.GetValue(2));
+                double posX = LerDouble(leitor, 3);
+                double posY = LerDouble(leitor, 4);
+                double velX = LerDouble(leitor, 5);
+                double velY = LerDouble(leitor, 6);
+
+                corpos.Add(
+                    new Corpo(nome, massa, densidade, posX, posY, velX, velY)
                 );
             }
 
