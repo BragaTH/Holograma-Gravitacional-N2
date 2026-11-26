@@ -1,0 +1,261 @@
+<UserControl x:Class="HologramaGravitacional.WPF.Views.HistoricoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xml:lang="pt-BR">
+
+    <UserControl.Resources>
+        <!-- Números alinhados à direita nas grades -->
+        <Style x:Key="EstiloNumero" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Margin" Value="0,0,4,0"/>
+        </Style>
+    </UserControl.Resources>
+
+    <!-- Fundo escurecido que cobre a tela de simulação -->
+    <Grid Background="#CC000000">
+
+        <Border Margin="30"
+                Padding="16"
+                Background="White"
+                CornerRadius="8">
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- CABEÇALHO -->
+                <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                    <StackPanel DockPanel.Dock="Right"
+                                Orientation="Horizontal">
+                        <Button Content="ATUALIZAR"
+                                Click="Atualizar_Click"
+                                Padding="12,6"
+                                Margin="0,0,8,0"/>
+                        <Button Content="FECHAR"
+                                Click="Fechar_Click"
+                                Padding="12,6"/>
+                    </StackPanel>
+
+                    <TextBlock Text="HISTÓRICO DE SESSÕES"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               VerticalAlignment="Center"/>
+                </DockPanel>
+
+                <!-- ALTERADO (N2 - BD II): o conteúdo antigo ficou na aba
+                     "Sessões e iterações"; foi acrescentada a aba
+                     "Consultas rápidas". -->
+                <TabControl Grid.Row="1">
+                <TabItem Header="Sessões e iterações">
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="5*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="7*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- SESSÕES -->
+                    <Grid Grid.Column="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock x:Name="TituloSessoes"
+                                   Text="Sessões"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,6"/>
+
+                        <DataGrid x:Name="GradeSessoes"
+                                  Grid.Row="1"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  CanUserAddRows="False"
+                                  SelectionMode="Single"
+                                  SelectionUnit="FullRow"
+                                  HeadersVisibility="Column"
+                                  SelectionChanged="GradeSessoes_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Nº"
+                                                    Binding="{Binding Id}"
+                                                    ElementStyle="{StaticResource EstiloNumero}"/>
+                                <DataGridTextColumn Header="Início"
+                                                    Binding="{Binding IniciadaEm, StringFormat='{}{0:dd/MM/yyyy HH:mm:ss}'}"/>
+                                <DataGridTextColumn Header="Fim"
+                                                    Binding="{Binding FinalizadaEm, StringFormat='{}{0:dd/MM/yyyy HH:mm:ss}'}"/>
+                                <DataGridTextColumn Header="Status"
+                                                    Binding="{Binding Status}"/>
+                                <DataGridTextColumn Header="Corpos"
+                                                    Binding="{Binding QuantidadeCorposInicial}"
+                                                    ElementStyle="{StaticResource EstiloNumero}"/>
+                                <DataGridTextColumn Header="Iterações"
+                                                    Binding="{Binding Progresso}"
+                                                    ElementStyle="{StaticResource EstiloNumero}"/>
+                                <DataGridTextColumn Header="Δt (s)"
+                                                    Binding="{Binding TempoFisicoPorIteracao, StringFormat='{}{0:G6}'}"
+                                                    ElementStyle="{StaticResource EstiloNumero}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+
+                    <!-- ITERAÇÕES E CORPOS DA SESSÃO SELECIONADA -->
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="3*"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="2*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock x:Name="TituloIteracoes"
+                                   Text="Iterações salvas"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,6"/>
+
+                        <DataGrid x:Name="GradeIteracoes"
+                                  Grid.Row="1"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  CanUserAddRows="False"
+                                  SelectionMode="Single"
+                                  SelectionUnit="FullRow"
+                                  HeadersVisibility="Column"
+                                  SelectionChanged="GradeIteracoes_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Iteração"
+                                                    Binding="{Binding Numero}"
+                                                    ElementStyle="{StaticResource EstiloNumero}"/>
+                                <DataGridTextColumn Header="Hora"
+                                                    Binding="{Binding RegistradaEm, StringFormat='{}{0:HH:mm:ss.fff}'}"/>
+                                <DataGridTextColumn Header="Corpos"
+                                                    Binding="{Binding QuantidadeCorpos}"
+                                                    ElementStyle="{StaticResource EstiloNumero}"/>
+                                <DataGridTextColumn Header="Fusões"
+                                                    Binding="{Binding QuantidadeFusoes}"
+                                                    ElementStyle="{StaticResource EstiloNumero}"/>
+                                <DataGridTextColumn Header="Momento X"
+                                                    Binding="{Binding MomentoX, StringFormat='{}{0:E4}'}"
+                                                    ElementStyle="{StaticResource EstiloNumero}"/>
+                                <DataGridTextColumn Header="Momento Y"
+                                                    Binding="{Binding MomentoY, StringFormat='{}{0:E4}'}"
+                                                    ElementStyle="{StaticResource EstiloNumero}"/>
+                                <DataGridTextColumn Header="CM X"
+                                                    Binding="{Binding CentroMassaX, StringFormat='{}{0:E4}'}"
+                                                    ElementStyle="{StaticResource EstiloNumero}"/>
+                                <DataGridTextColumn Header="CM Y"
+                                                    Binding="{Binding CentroMassaY, StringFormat='{}{0:E4}'}"
+                                                    ElementStyle="{StaticResource EstiloNumero}"/>
+                                <DataGridTextColumn Header="Energia mecânica (J)"
+                                                    Binding="{Binding EnergiaMecanica, StringFormat='{}{0:E6}'}"
+                                                    ElementStyle="{StaticResource EstiloNumero}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock x:Name="TituloCorpos"
+                                   Grid.Row="2"
+                                   Text="Corpos"
+                                   FontWeight="Bold"
+                                   Margin="0,12,0,6"/>
+
+                        <DataGrid x:Name="GradeCorpos"
+                                  Grid.Row="3"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  CanUserAddRows="False"
+                                  HeadersVisibility="Column">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Nº"
+                                                    Binding="{Binding Numero}"
+                                                    ElementStyle="{StaticResource EstiloNumero}"/>
+                                <DataGridTextColumn Header="Corpo"
+                                                    Binding="{Binding Nome}"/>
+                                <DataGridTextColumn Header="Massa (kg)"
+                                                    Binding="{Binding Massa, StringFormat='{}{0:E4}'}"
+                                                    ElementStyle="{StaticResource EstiloNumero}"/>
+                                <DataGridTextColumn Header="Densidade"
+                                                    Binding="{Binding Densidade, StringFormat='{}{0:G6}'}"
+                                                    ElementStyle="{StaticResource EstiloNumero}"/>
+                                <DataGridTextColumn Header="X (m)"
+                                                    Binding="{Binding PosX, StringFormat='{}{0:E4}'}"
+                                                    ElementStyle="{StaticResource EstiloNumero}"/>
+                                <DataGridTextColumn Header="Y (m)"
+                                                    Binding="{Binding PosY, StringFormat='{}{0:E4}'}"
+                                                    ElementStyle="{StaticResource EstiloNumero}"/>
+                                <DataGridTextColumn Header="VX (m/s)"
+                                                    Binding="{Binding VelX, StringFormat='{}{0:E4}'}"
+                                                    ElementStyle="{StaticResource EstiloNumero}"/>
+                                <DataGridTextColumn Header="VY (m/s)"
+                                                    Binding="{Binding VelY, StringFormat='{}{0:E4}'}"
+                                                    ElementStyle="{StaticResource EstiloNumero}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Grid>
+                </TabItem>
+
+                <!-- NOVO (N2 - BD II): SELECTs prontos -->
+                <TabItem Header="Consultas rápidas">
+                    <Grid Margin="0,8,0,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0">
+                            <Button x:Name="BotaoExecutarConsulta"
+                                    DockPanel.Dock="Right"
+                                    Content="EXECUTAR"
+                                    Click="ExecutarConsulta_Click"
+                                    Padding="12,6"
+                                    Margin="8,0,0,0"/>
+
+                            <StackPanel x:Name="PainelCorpo"
+                                        DockPanel.Dock="Right"
+                                        Orientation="Horizontal"
+                                        Margin="8,0,0,0"
+                                        Visibility="Collapsed">
+                                <TextBlock Text="Corpo nº"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,6,0"/>
+                                <TextBox x:Name="CaixaCorpo"
+                                         Text="1"
+                                         Width="60"
+                                         VerticalContentAlignment="Center"/>
+                            </StackPanel>
+
+                            <ComboBox x:Name="ListaConsultas"
+                                      DisplayMemberPath="Titulo"
+                                      VerticalContentAlignment="Center"
+                                      Height="30"
+                                      SelectionChanged="ListaConsultas_SelectionChanged"/>
+                        </DockPanel>
+
+                        <TextBlock x:Name="TextoDescricaoConsulta"
+                                   Grid.Row="1"
+                                   TextWrapping="Wrap"
+                                   Margin="0,8,0,8"/>
+
+                        <DataGrid x:Name="GradeConsulta"
+                                  Grid.Row="2"
+                                  AutoGenerateColumns="True"
+                                  IsReadOnly="True"
+                                  CanUserAddRows="False"
+                                  HeadersVisibility="Column"
+                                  AutoGeneratingColumn="GradeConsulta_AutoGeneratingColumn"/>
+                    </Grid>
+                </TabItem>
+                </TabControl>
+
+                <!-- STATUS DA CONSULTA -->
+                <TextBlock x:Name="TextoStatus"
+                           Grid.Row="2"
+                           Margin="0,10,0,0"
+                           TextWrapping="Wrap"/>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

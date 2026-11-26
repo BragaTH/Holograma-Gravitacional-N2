@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MySqlConnector" Version="2.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Testes\" />
+  </ItemGroup>
+
+  <!-- ALTERADO (N2 - BD II): o script do banco (banco/01_criar_banco.sql) é
+       embutido no programa. O RepositorioSessoes o executa na primeira
+       conexão, então o esquema usado pelo programa e o entregue no
+       trabalho são sempre o mesmo arquivo. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\banco\01_criar_banco.sql"
+                      LogicalName="HologramaGravitacional.criar_banco.sql" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,169 @@
+<UserControl x:Class="HologramaGravitacional.WPF.Views.DesempenhoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xml:lang="pt-BR">
+
+    <UserControl.Resources>
+        <!-- Números alinhados à direita na grade -->
+        <Style x:Key="EstiloNumero" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Margin" Value="0,0,4,0"/>
+        </Style>
+    </UserControl.Resources>
+
+    <!-- Fundo escurecido que cobre a tela de simulação -->
+    <Grid Background="#CC000000">
+
+        <Border Margin="30"
+                Padding="16"
+                Background="White"
+                CornerRadius="8">
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="3*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="2*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- CABEÇALHO -->
+                <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                    <StackPanel DockPanel.Dock="Right"
+                                Orientation="Horizontal">
+                        <Button x:Name="BotaoExportar"
+                                Content="EXPORTAR"
+                                Click="Exportar_Click"
+                                IsEnabled="False"
+                                Padding="12,6"
+                                Margin="0,0,8,0"/>
+                        <Button x:Name="BotaoFechar"
+                                Content="FECHAR"
+                                Click="Fechar_Click"
+                                Padding="12,6"/>
+                    </StackPanel>
+
+                    <TextBlock Text="RELATÓRIO DE DESEMPENHO: SEQUENCIAL x PARALELO"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               VerticalAlignment="Center"/>
+                </DockPanel>
+
+                <!-- PARÂMETROS -->
+                <WrapPanel Grid.Row="1" Margin="0,0,0,10">
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,16,6">
+                        <TextBlock Text="Quantidades de corpos:"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,6,0"/>
+                        <TextBox x:Name="CaixaCorpos"
+                                 Width="220"
+                                 VerticalContentAlignment="Center"
+                                 ToolTip="Separe por vírgula. Cada quantidade é medida nos dois modos."/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,16,6">
+                        <TextBlock Text="Iterações por teste:"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,6,0"/>
+                        <TextBox x:Name="CaixaIteracoes"
+                                 Text="20"
+                                 Width="60"
+                                 VerticalContentAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,16,6">
+                        <TextBlock Text="Repetições:"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,6,0"/>
+                        <TextBox x:Name="CaixaRepeticoes"
+                                 Text="3"
+                                 Width="50"
+                                 VerticalContentAlignment="Center"
+                                 ToolTip="O resultado de cada modo é a mediana das repetições."/>
+                    </StackPanel>
+
+                    <Button x:Name="BotaoExecutar"
+                            Content="EXECUTAR MEDIÇÃO"
+                            Click="Executar_Click"
+                            Padding="12,4"
+                            Margin="0,0,8,6"/>
+
+                    <Button x:Name="BotaoCancelar"
+                            Content="CANCELAR"
+                            Click="Cancelar_Click"
+                            IsEnabled="False"
+                            Padding="12,4"
+                            Margin="0,0,0,6"/>
+                </WrapPanel>
+
+                <!-- PROGRESSO -->
+                <StackPanel Grid.Row="2" Margin="0,0,0,10">
+                    <ProgressBar x:Name="BarraProgresso"
+                                 Minimum="0"
+                                 Maximum="1"
+                                 Height="14"/>
+                    <TextBlock x:Name="TextoProgresso"
+                               Text="Pronto para medir."
+                               Margin="0,4,0,0"/>
+                </StackPanel>
+
+                <!-- RESULTADOS -->
+                <DataGrid x:Name="GradeCenarios"
+                          Grid.Row="3"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          HeadersVisibility="Column">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Corpos"
+                                            Binding="{Binding QuantidadeCorpos}"
+                                            ElementStyle="{StaticResource EstiloNumero}"/>
+                        <DataGridTextColumn Header="Modo paralelo"
+                                            Binding="{Binding ModoTexto}"/>
+                        <DataGridTextColumn Header="Sequencial (ms)"
+                                            Binding="{Binding SequencialTexto}"
+                                            ElementStyle="{StaticResource EstiloNumero}"/>
+                        <DataGridTextColumn Header="Paralelo (ms)"
+                                            Binding="{Binding ParaleloTexto}"
+                                            ElementStyle="{StaticResource EstiloNumero}"/>
+                        <DataGridTextColumn Header="Speedup"
+                                            Binding="{Binding SpeedupTexto}"
+                                            ElementStyle="{StaticResource EstiloNumero}"/>
+                        <DataGridTextColumn Header="Eficiência"
+                                            Binding="{Binding EficienciaTexto}"
+                                            ElementStyle="{StaticResource EstiloNumero}"/>
+                        <DataGridTextColumn Header="Ganho"
+                                            Binding="{Binding GanhoTexto}"
+                                            ElementStyle="{StaticResource EstiloNumero}"/>
+                        <DataGridTextColumn Header="Resultados equivalentes"
+                                            Binding="{Binding EquivalenciaTexto}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- CONCLUSÕES E NOTAS -->
+                <TextBlock Grid.Row="4"
+                           Text="Conclusões e notas"
+                           FontWeight="Bold"
+                           Margin="0,12,0,6"/>
+
+                <TextBox x:Name="CaixaResumo"
+                         Grid.Row="5"
+                         IsReadOnly="True"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"
+                         FontFamily="Consolas"
+                         Background="White"/>
+
+                <!-- STATUS -->
+                <TextBlock x:Name="TextoStatus"
+                           Grid.Row="6"
+                           Margin="0,10,0,0"
+                           TextWrapping="Wrap"/>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
